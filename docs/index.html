@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e0f11">
+<meta name="robots" content="noindex, nofollow">
+<title>Car Radar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e0f11; --panel:#16181c; --line:#262a31; --txt:#e9eaec; --mut:#8b9099;
+  --acc:#c6ff3d; --acc2:#ff7a1a; --good:#46d39a;
+  --r:14px; --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--txt);font:15px/1.45 'Space Grotesk',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+header{position:sticky;top:0;z-index:5;background:rgba(14,15,17,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:14px;padding:14px 20px;max-width:1400px;margin:auto}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:-.02em}
+.sweep{width:26px;height:26px;border-radius:50%;border:2px solid var(--acc);position:relative;overflow:hidden}
+.sweep::after{content:"";position:absolute;inset:0;background:conic-gradient(from 0deg,transparent 0 70%,rgba(198,255,61,.85));animation:sp 2.4s linear infinite}
+@keyframes sp{to{transform:rotate(1turn)}}
+.maj{margin-left:auto;font:12px var(--mono);color:var(--mut);text-align:right}
+.maj b{color:var(--acc);font-weight:600}
+.filters{display:flex;flex-wrap:wrap;gap:8px;padding:0 20px 14px;max-width:1400px;margin:auto}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--mut);padding:6px 12px;border-radius:99px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.chip.on{color:#0e0f11;background:var(--acc);border-color:var(--acc);font-weight:500}
+.row{display:flex;gap:8px;flex-wrap:wrap;width:100%}
+input,select{background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:7px 10px;font:inherit;font-size:13px}
+input[type=search]{flex:1;min-width:160px}
+.num{width:110px}
+main{max-width:1400px;margin:auto;padding:20px}
+.stats{display:flex;gap:26px;margin-bottom:18px;color:var(--mut);font-size:13px;flex-wrap:wrap}
+.stats b{display:block;font:600 22px var(--mono);color:var(--txt)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:border-color .15s,transform .15s;text-decoration:none}
+.card:hover{border-color:#3a4049;transform:translateY(-2px)}
+.ph{aspect-ratio:4/3;background:#1d2026 center/cover no-repeat;position:relative}
+.ph.vide::after{content:"pas de photo";position:absolute;inset:0;display:grid;place-items:center;color:#4a505a;font-size:13px}
+.ph .tag{position:absolute;top:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap}
+.t{font:600 11px var(--mono);padding:3px 7px;border-radius:6px;background:rgba(14,15,17,.82);color:var(--txt);text-transform:uppercase;letter-spacing:.04em}
+.t.new{background:var(--acc);color:#0e0f11}
+.t.fire{background:var(--acc2);color:#0e0f11}
+.t.deal{background:var(--good);color:#0e0f11}
+.fav{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(14,15,17,.8);color:#fff;font-size:17px;cursor:pointer}
+.fav.on{color:var(--acc2)}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.name{font-weight:700;font-size:16px;line-height:1.25}
+.ver{color:var(--mut);font-size:13px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.score{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:600 14px var(--mono);background:conic-gradient(var(--acc) calc(var(--s)*1%),#2a2e35 0)}
+.score span{width:38px;height:38px;border-radius:50%;background:var(--panel);display:grid;place-items:center}
+.price{font:600 24px var(--mono);letter-spacing:-.02em}
+.price s{font-size:14px;color:var(--mut);margin-left:8px}
+.specs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font:12px var(--mono);color:var(--mut)}
+.specs div{background:#1c1f24;border-radius:8px;padding:6px 8px}
+.specs b{display:block;color:var(--txt);font-size:13px;font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:5px}
+.opts span{font-size:11.5px;padding:2px 8px;border-radius:99px;border:1px solid #33402a;color:var(--acc)}
+.foot{margin-top:auto;display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut);padding-top:6px;border-top:1px dashed var(--line)}
+.empty{padding:60px 0;text-align:center;color:var(--mut)}
+.err{background:#2a1a12;border:1px solid #5a3218;color:#ffb38a;padding:10px 14px;border-radius:10px;font-size:13px;margin-bottom:16px}
+@media(max-width:600px){header{position:static}.top{padding:12px 14px}.filters{padding:0 14px 12px}main{padding:14px}.grid{grid-template-columns:1fr}.num{width:calc(33% - 6px)}.maj{font-size:11px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="logo"><div class="sweep"></div>Car Radar</div>
+    <div class="maj" id="maj"></div>
+  </div>
+  <div class="filters">
+    <div class="row" id="marques"></div>
+    <div class="row">
+      <input type="search" id="q" placeholder="Rechercher : 330d, M Sport, Touring…">
+      <input class="num" type="number" id="pmax" placeholder="Prix max €" step="500">
+      <input class="num" type="number" id="kmax" placeholder="Km max" step="10000">
+      <input class="num" type="number" id="amin" placeholder="Année min">
+      <select id="pays"><option value="">Tous pays</option></select>
+      <select id="src"><option value="">Tous les sites</option></select>
+      <select id="tri">
+        <option value="vu">Plus récentes</option>
+        <option value="score">Meilleur score</option>
+        <option value="prix">Prix ↑</option>
+        <option value="km">Km ↑</option>
+        <option value="annee">Année ↓</option>
+      </select>
+    </div>
+    <div class="row">
+      <button class="chip" data-f="memoire">🔥 Sièges mémoire</button>
+      <button class="chip" data-f="auto">Boîte auto</button>
+      <button class="chip" data-f="deal">Bonne affaire</button>
+      <button class="chip" data-f="nouveau">Nouveau (24 h)</button>
+      <button class="chip" data-f="favoris">♥ Favoris</button>
+    </div>
+  </div>
+</header>
+<main>
+  <div id="err"></div>
+  <div class="stats" id="stats"></div>
+  <div class="grid" id="grid"></div>
+</main>
+<script>
+const INLINE = /*__DONNEES__*/null;
+let A = [], ETATS = [];
+const FL = {DE:"🇩🇪",AT:"🇦🇹",BE:"🇧🇪",ES:"🇪🇸",FR:"🇫🇷",IT:"🇮🇹",LU:"🇱🇺",NL:"🇳🇱"};
+const $ = s => document.querySelector(s);
+const fmt = n => n==null ? "?" : n.toLocaleString("fr-FR");
+const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let favs = []; try{ favs = JSON.parse(localStorage.getItem("cr_favs")||"[]") }catch(e){}
+const saveFavs = () => { try{ localStorage.setItem("cr_favs", JSON.stringify(favs)) }catch(e){} };
+const st = {marques:new Set(), f:new Set()};
+const now = Date.now();
+const isNew = a => now - Date.parse(a.vu_le) < 864e5;
+const ago = iso => { const m = Math.round((now-Date.parse(iso))/6e4); return m<60? m+" min" : m<1440? Math.round(m/60)+" h" : Math.round(m/1440)+" j"; };
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b) return;
+  if (b.dataset.m){ st.marques.has(b.dataset.m)?st.marques.delete(b.dataset.m):st.marques.add(b.dataset.m); b.classList.toggle("on"); render(); }
+  else if (b.dataset.f){ st.f.has(b.dataset.f)?st.f.delete(b.dataset.f):st.f.add(b.dataset.f); b.classList.toggle("on"); render(); }
+  else if (b.dataset.fav){ e.preventDefault(); const id=b.dataset.fav; favs = favs.includes(id)? favs.filter(x=>x!==id) : [...favs,id]; saveFavs(); render(); }
+});
+["#q","#pmax","#kmax","#amin","#pays","#src","#tri"].forEach(s=>$(s).addEventListener("input",render));
+
+function render(){
+  const q = $("#q").value.trim().toLowerCase(), pmax=+$("#pmax").value||1e9, kmax=+$("#kmax").value||1e9, amin=+$("#amin").value||0, pays=$("#pays").value, src=$("#src").value;
+  let L = A.filter(a =>
+    (!st.marques.size || st.marques.has(a.marque)) &&
+    (!q || `${a.marque} ${a.modele} ${a.version} ${a.groupe}`.toLowerCase().includes(q)) &&
+    a.prix<=pmax && (a.km??0)<=kmax && (a.annee??0)>=amin && (!pays||a.pays===pays) && (!src||a.source===src) &&
+    (!st.f.has("memoire") || a.prioritaire) &&
+    (!st.f.has("auto") || /auto/i.test(a.boite)) &&
+    (!st.f.has("deal") || !!a.avis_prix) &&
+    (!st.f.has("nouveau") || isNew(a)) &&
+    (!st.f.has("favoris") || favs.includes(a.id)));
+  const k = $("#tri").value;
+  const by = {vu:(a,b)=>b.vu_le.localeCompare(a.vu_le), score:(a,b)=>b.score-a.score, prix:(a,b)=>a.prix-b.prix, km:(a,b)=>(a.km??9e9)-(b.km??9e9), annee:(a,b)=>(b.annee??0)-(a.annee??0)};
+  L.sort(by[k]);
+  const prix = L.map(a=>a.prix).sort((a,b)=>a-b);
+  $("#stats").innerHTML = `
+    <div><b>${fmt(L.length)}</b>annonces</div>
+    <div><b>${fmt(L.filter(isNew).length)}</b>nouvelles 24 h</div>
+    <div><b>${prix.length?fmt(prix[Math.floor(prix.length/2)])+" €":"–"}</b>prix médian</div>
+    <div><b>${fmt(L.filter(a=>a.prioritaire).length)}</b>avec mémoire</div>`;
+  $("#grid").innerHTML = L.length ? L.slice(0,300).map(card).join("") : `<div class="empty">Aucune annonce pour ces filtres.</div>`;
+}
+function card(a){
+  const tags = [a.a_verifier?`<span class="t">⚠️ à vérifier</span>`:"", isNew(a)?`<span class="t new">Nouveau</span>`:"", a.prioritaire?`<span class="t fire">🔥 Mémoire</span>`:"",
+    !!a.avis_prix?`<span class="t deal">Bon prix</span>`:"", a.ancien_prix?`<span class="t deal">Baisse</span>`:""].join("");
+  return `<a class="card" href="${esc(a.url)}" target="_blank" rel="noopener">
+    <div class="ph${a.photo?"":" vide"}" style="background-image:url('${esc(a.photo||"")}')"><div class="tag">${tags}</div>
+      <button class="fav ${favs.includes(a.id)?"on":""}" data-fav="${esc(a.id)}" aria-label="Favori">♥</button></div>
+    <div class="body">
+      <div class="h"><div><div class="name">${esc(a.marque)} ${esc(a.modele)}</div><div class="ver">${esc(a.version)}</div></div>
+        <div class="score" style="--s:${a.score}" title="Score"><span>${a.score}</span></div></div>
+      <div class="price">${fmt(a.prix)} €${a.ancien_prix?`<s>${fmt(a.ancien_prix)} €</s>`:""}</div>
+      <div class="specs"><div><b>${a.annee??"?"}</b>année</div><div><b>${a.km!=null?Math.round(a.km/1000)+"k":"?"}</b>km</div><div><b>${a.ch??"?"}</b>ch</div></div>
+      ${a.bonus&&a.bonus.length?`<div class="opts">${a.bonus.map(b=>`<span>${esc(b)}</span>`).join("")}</div>`:""}
+      <div class="foot"><span>${FL[a.pays]||""} ${esc(a.ville)} · ${esc(a.source)}</span><span>${ago(a.vu_le)}</span></div>
+    </div></a>`;
+}
+async function charger(){
+  if (INLINE){ A = INLINE.annonces; ETATS = INLINE.etats||[]; return; }
+  for (const m of ["cloud","pc"]){
+    try{ const r = await fetch(`annonces_${m}.json?t=${Date.now()}`); if(r.ok){ const j = await r.json(); A = A.concat(j.annonces); ETATS.push(j.etat); } }catch(e){}
+  }
+}
+function init(){
+$("#maj").innerHTML = ETATS.map(e=>`${e.mode==="pc"?"💻 PC":"☁️ Cloud"} : il y a <b>${ago(e.maj)}</b>`).join("<br>") || "Pas encore de scan";
+const errs = ETATS.flatMap(e=>e.erreurs||[]);
+if (errs.length) $("#err").innerHTML = `<div class="err">⚠️ Dernier scan incomplet : ${esc(errs[0])}${errs.length>1?` (+${errs.length-1})`:""}</div>`;
+const marques = [...new Set(A.map(a=>a.marque))].sort();
+$("#marques").innerHTML = marques.map(m=>`<button class="chip" data-m="${esc(m)}">${esc(m)} <span style="opacity:.6">${A.filter(a=>a.marque===m).length}</span></button>`).join("");
+[...new Set(A.map(a=>a.source))].sort().forEach(x=>$("#src").insertAdjacentHTML("beforeend",`<option>${esc(x)}</option>`));
+[...new Set(A.map(a=>a.pays))].sort().forEach(p=>$("#pays").insertAdjacentHTML("beforeend",`<option value="${p}">${FL[p]||""} ${p}</option>`));
+
+  render();
+}
+charger().then(init);
+</script>
+</body>
+</html>

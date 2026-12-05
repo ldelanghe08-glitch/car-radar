@@ -1,0 +1,138 @@
+# =====================================================================
+#  CAR RADAR — fichier de configuration
+#  Tout se règle ici. Modifie, enregistre, c'est pris en compte au
+#  prochain passage du bot. Les lignes qui commencent par # sont des
+#  commentaires (ignorées).
+# =====================================================================
+
+# --------------------------- CRITÈRES MINIMUM ------------------------
+criteres:
+  prix_max: 14000            # en euros
+  prix_min: 2000             # écarte les annonces bidon / épaves / "prix à débattre 1 €"
+  puissance_min_ch: 150
+  # Optionnels : enlève le # devant pour activer
+  # km_max: 220000
+  # annee_min: 2010
+  # boite: automatique       # automatique | manuelle
+
+  # Équipements OBLIGATOIRES (filtrés directement sur la plateforme)
+  sieges_chauffants: true
+  sieges_electriques: true
+  regulateur: true
+  # Sellerie acceptée : cuir, cuir_partiel, alcantara (tissu exclu)
+  sellerie: [cuir, cuir_partiel, alcantara]
+
+# Pays surveillés par AutoScout24 (codes ISO) : DE AT BE ES FR IT LU NL
+pays: [DE, AT, BE, ES, FR, IT, LU, NL]
+
+# ----------------------------- PLATEFORMES ---------------------------
+# true = surveillée, false = ignorée.
+#   cloud = tourne 24h/24 sur GitHub      PC = tourne quand ton PC est allumé
+sources:
+  autoscout24: true     # cloud · DE AT BE ES FR IT LU NL
+  marktplaats: true     # cloud · NL
+  mobilede: true        # PC    · DE (site protégé -> vrai navigateur)
+  leboncoin: true       # PC    · FR (site protégé -> vrai navigateur)
+
+# ----------------------- OPTIONS BONUS (score) -----------------------
+# Pas obligatoires : elles font monter le score de l'annonce et
+# apparaissent en badges. "mots" = mots cherchés dans la liste
+# d'équipements + la description (toutes langues). Ajoute ce que tu veux.
+bonus:
+  - nom: Sièges à mémoire
+    points: 25
+    mots: ["mémoire", "memoire", "memory", "memoria", "geheugen", "speicher"]
+    alerte_prioritaire: true     # 🔥 dans l'alerte Telegram
+  - nom: Affichage tête haute
+    points: 8
+    mots: ["tête haute", "head-up", "head up", "hud"]
+  - nom: Toit ouvrant / pano
+    points: 6
+    mots: ["toit ouvrant", "panoram", "schiebedach", "sunroof", "tetto apribile"]
+  - nom: Phares LED / Xénon
+    points: 5
+    mots: ["phares full led", "phares led", "xénon", "xenon", "laser"]
+  - nom: Sièges ventilés
+    points: 10
+    mots: ["sièges ventil", "sièges climatisés", "belüftete", "sitzbelüftung", "ventilated seat", "sedili ventilati"]
+  - nom: Sièges massants
+    points: 8
+    mots: ["massage", "massant"]
+  - nom: Caméra 360°
+    points: 5
+    mots: ["360"]
+  - nom: Régulateur adaptatif
+    points: 8
+    mots: ["régulateur de distance", "régulateur adaptatif", "abstandstempomat", "distronic", "adaptive cruise"]
+  - nom: Hi-fi premium
+    points: 6
+    mots: ["harman", "bang & olufsen", "bang&olufsen", "b&o", "burmester", "bose", "meridian"]
+  - nom: Boîte auto
+    points: 6
+    champ: boite_auto            # bonus calculé, pas de mot-clé
+
+# ------------------------- MARQUES / MODÈLES -------------------------
+# Pour chaque marque : une liste de règles. Une annonce est gardée si
+# elle respecte AU MOINS UNE règle.
+#   groupe   : la gamme telle qu'affichée par la plateforme ("*" = toutes)
+#   contient : (optionnel) motif cherché dans modèle + version (regex)
+#   annee_min: (optionnel) année minimum pour cette règle
+marques:
+  BMW:
+    slug: bmw
+    regles:
+      - groupe: [Série 1, Série 3, Série 4, Série 5, Série 6, Série 7, Série 8, X3, X5, X6, X7]
+      - groupe: "*"              # toutes les M (M2, M3, M4, M5, X5 M, M340i…)
+        contient: '\bM\d|\bX\d M\b|^M\d'
+  Audi:
+    slug: audi
+    regles:
+      - groupe: [A3, A4, A5, A6, A7, A8, S3, S4, S5, S6, S7, S8, Q7, SQ7]
+      - groupe: "*"              # toutes les RS
+        contient: '\bRS ?\d|\bRS ?Q'
+  Mercedes:
+    slug: mercedes-benz
+    regles:
+      - groupe: [Classe A, Classe C, Classe E, Classe S, Classe G, Classe CLS, CLA]
+      - groupe: "*"              # toutes les AMG
+        contient: 'AMG'
+  Volkswagen:
+    slug: volkswagen
+    regles:
+      - groupe: [Golf]
+        contient: 'GTI|GTE|GTD|\bR\b|Golf R'
+      - groupe: [Scirocco]
+        contient: '\bR\b'
+      - groupe: [Arteon]
+  Range Rover:
+    slug: land-rover
+    regles:
+      - groupe: [Range Rover, Range Rover Sport]
+  Jaguar:
+    slug: jaguar
+    regles:
+      - groupe: [XE, XF]
+        annee_min: 2016          # "récente" : modifie si besoin
+  Porsche:
+    slug: porsche
+    regles:
+      - groupe: "*"
+
+# --------------------------- FONCTIONNEMENT --------------------------
+bot:
+  # cloud+pc : GitHub surveille les sites "cloud", ton PC les sites "PC"
+  # pc_seul  : tu n'utilises pas GitHub, ton PC surveille tout
+  hebergement: cloud+pc
+  # Sites sans filtre équipements (Leboncoin) : le bot lit l'annonce.
+  #   stricte : on ignore si sièges chauffants/électriques/régulateur/cuir pas mentionnés
+  #   souple  : on garde quand même, avec un ⚠️ "à vérifier"
+  verification_equipements: souple
+  navigateur_visible: true     # fenêtre Chrome visible (moins bloquée, captchas faciles)
+  pages_par_marque: 2          # à chaque passage (20 annonces/page, les + récentes)
+  pages_premier_lancement: 8   # au 1er lancement, pour remplir la page web
+  details_max_par_passage: 25  # fiches détaillées lues (pour le score / mémoire)
+  alertes_max_par_passage: 15  # au-delà : un message récap
+  pause_entre_requetes: [2, 5] # secondes (aléatoire) : rester discret
+  annonces_max_page_web: 1500
+  # Telegram : PAS ICI (ce fichier est public sur GitHub).
+  #   -> sur GitHub : dans les "secrets" ; sur le PC : dans telegram.txt

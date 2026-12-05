@@ -1,0 +1,5 @@
+# Renomme ce fichier en telegram.txt (sur ton PC uniquement)
+# Ligne 1 : le token donné par @BotFather
+# Ligne 2 : ton chat_id (python bot.py --trouver-chat-id)
+123456789:ABCdefGhIJKlmNoPQRstuVWxyZ
+987654321
