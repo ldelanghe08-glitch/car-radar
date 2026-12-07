@@ -11,7 +11,7 @@ criteres:
   prix_min: 2000             # écarte les annonces bidon / épaves / "prix à débattre 1 €"
   puissance_min_ch: 150
   # Optionnels : enlève le # devant pour activer
-  # km_max: 220000
+  km_max: 200000           # annonces au-delà de 200 000 km ignorées
   # annee_min: 2010
   # boite: automatique       # automatique | manuelle
 
@@ -134,6 +134,9 @@ bot:
   # Alerte Telegram seulement si score >= cette valeur (ou sièges à mémoire 🔥).
   # Les autres annonces restent visibles sur ta page web. Monte à 65 pour encore moins d'alertes.
   score_min_alerte: 55
+  # true = les annonces sous ce score arrivent quand même dans Telegram, mais SANS notification
+  # false = elles ne sont que sur ta page web
+  autres_en_silencieux: true
   alertes_max_par_passage: 10
   pause_entre_requetes: [2, 5] # secondes (aléatoire) : rester discret
   annonces_max_page_web: 1500

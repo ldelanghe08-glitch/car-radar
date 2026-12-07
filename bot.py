@@ -204,7 +204,7 @@ def fmt(n):
     return f"{n:,}".replace(",", " ") if n is not None else "?"
 
 
-def alerter(cfg, a):
+def alerter(cfg, a, silencieux=False):
     v = a["version"] or a["modele"]
     titre = v if sans_accents(v).startswith(sans_accents(a["marque"])[:3]) else f'{a["marque"]} {v}'
     lignes = [
@@ -222,8 +222,9 @@ def alerter(cfg, a):
         lignes.append("⚠️ Non mentionné dans l'annonce : " + ", ".join(NOMS_EQUIP[m] for m in a["a_verifier"]))
     lignes.append(f'\n👉 <a href="{a["url"]}">Voir l\'annonce</a>')
     texte = "\n".join(lignes)
-    if not (a.get("photo") and telegram(cfg, "sendPhoto", photo=a["photo"], caption=texte)):
-        telegram(cfg, "sendMessage", text=texte)
+    extra = {"disable_notification": "true"} if silencieux else {}
+    if not (a.get("photo") and telegram(cfg, "sendPhoto", photo=a["photo"], caption=texte, **extra)):
+        telegram(cfg, "sendMessage", text=texte, **extra)
 
 
 # ================================================================= STOCKAGE
@@ -362,9 +363,14 @@ def passage(cfg, mode):
         nouvelles.sort(key=lambda a: (not a.get("prioritaire"), bool(a.get("a_verifier")), -a["score"]))
         # alerte seulement pour les bonnes annonces (ou avec sièges à mémoire) ; les autres restent sur la page web
         mini = botc.get("score_min_alerte", 0)
-        a_envoyer = [a for a in nouvelles if a["score"] >= mini or a.get("prioritaire")]
-        for a in a_envoyer[: botc["alertes_max_par_passage"]]:
+        bonnes = [a for a in nouvelles if a["score"] >= mini or a.get("prioritaire")]
+        for a in bonnes[: botc["alertes_max_par_passage"]]:
             alerter(cfg, a)
+        # les autres : envoyées SANS son ni notification (consultables dans Telegram)
+        if botc.get("autres_en_silencieux"):
+            autres = [a for a in nouvelles if a not in bonnes]
+            for a in autres[: botc.get("silencieuses_max_par_passage", 20)]:
+                alerter(cfg, a, silencieux=True)
     # si plus rien ne marche (site modifié ou blocage), prévenir au max toutes les 6 h
     if erreurs and not nouvelles:
         f_etat = DATA / f"etat_{mode}.json"
