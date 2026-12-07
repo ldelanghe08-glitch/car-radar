@@ -31,8 +31,8 @@ pays: [DE, AT, BE, ES, FR, IT, LU, NL]
 sources:
   autoscout24: true     # cloud · DE AT BE ES FR IT LU NL
   marktplaats: true     # cloud · NL
-  mobilede: true        # PC    · DE (site protégé -> vrai navigateur)
-  leboncoin: true       # PC    · FR (site protégé -> vrai navigateur)
+  mobilede: false       # désactivé : le site bloque les robots -> alerte officielle dans l'app
+  leboncoin: false      # désactivé : le site bloque les robots -> alerte officielle dans l'app
 
 # ----------------------- OPTIONS BONUS (score) -----------------------
 # Pas obligatoires : elles font monter le score de l'annonce et
@@ -131,7 +131,10 @@ bot:
   pages_par_marque: 2          # à chaque passage (20 annonces/page, les + récentes)
   pages_premier_lancement: 8   # au 1er lancement, pour remplir la page web
   details_max_par_passage: 25  # fiches détaillées lues (pour le score / mémoire)
-  alertes_max_par_passage: 15  # au-delà : un message récap
+  # Alerte Telegram seulement si score >= cette valeur (ou sièges à mémoire 🔥).
+  # Les autres annonces restent visibles sur ta page web. Monte à 65 pour encore moins d'alertes.
+  score_min_alerte: 55
+  alertes_max_par_passage: 10
   pause_entre_requetes: [2, 5] # secondes (aléatoire) : rester discret
   annonces_max_page_web: 1500
   # Telegram : PAS ICI (ce fichier est public sur GitHub).

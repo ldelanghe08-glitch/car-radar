@@ -360,11 +360,11 @@ def passage(cfg, mode):
             "Tu recevras maintenant une alerte pour chaque nouvelle annonce."))
     else:
         nouvelles.sort(key=lambda a: (not a.get("prioritaire"), bool(a.get("a_verifier")), -a["score"]))
-        for a in nouvelles[: botc["alertes_max_par_passage"]]:
+        # alerte seulement pour les bonnes annonces (ou avec sièges à mémoire) ; les autres restent sur la page web
+        mini = botc.get("score_min_alerte", 0)
+        a_envoyer = [a for a in nouvelles if a["score"] >= mini or a.get("prioritaire")]
+        for a in a_envoyer[: botc["alertes_max_par_passage"]]:
             alerter(cfg, a)
-        reste = len(nouvelles) - botc["alertes_max_par_passage"]
-        if reste > 0:
-            telegram(cfg, "sendMessage", text=f"➕ {reste} autres nouvelles annonces : regarde ta page web.")
     # si plus rien ne marche (site modifié ou blocage), prévenir au max toutes les 6 h
     if erreurs and not nouvelles:
         f_etat = DATA / f"etat_{mode}.json"
